@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARCHIVE 3301 — Acceso restringido</title>
+<style>
+:root{--bg:#070909;--panel:#101615;--line:#29413a;--green:#9df5c3;--muted:#7e9b8e;--red:#e08b78}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#102019 0%,#070909 55%);color:#d9e8df;font:15px/1.6 "Courier New",monospace;min-height:100vh;padding:24px}
+main{max-width:760px;margin:6vh auto;border:1px solid var(--line);background:#0b100fef;box-shadow:0 0 50px #000;padding:clamp(20px,5vw,42px)}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:16px}
+h1{font-size:clamp(22px,5vw,34px);letter-spacing:.12em;color:var(--green);margin:0}
+.tag{color:var(--red);border:1px solid #74473e;padding:3px 8px;font-size:11px;white-space:nowrap}
+.small{color:var(--muted);font-size:12px;letter-spacing:.08em}
+h2{font-size:17px;color:var(--green);margin:28px 0 8px}
+pre,.cipher{white-space:pre-wrap;overflow-wrap:anywhere;background:#050807;border:1px solid #20352e;padding:16px;color:#b8e8ce}
+p{color:#c4d4ca}
+input{width:100%;background:#050807;border:1px solid #45685a;color:var(--green);padding:13px;font:inherit;outline:none;margin:10px 0}
+input:focus{border-color:var(--green);box-shadow:0 0 0 2px #9df5c322}
+button{background:var(--green);border:0;color:#06100a;padding:12px 18px;font:bold 13px "Courier New";letter-spacing:.08em;cursor:pointer}
+button:hover{filter:brightness(1.1)}
+.feedback{min-height:26px;color:var(--red);font-size:13px}
+.hidden{display:none}
+.progress{height:3px;background:#20352e;margin:22px 0}
+.progress span{display:block;height:100%;background:var(--green);width:0;transition:width .3s}
+footer{border-top:1px solid var(--line);margin-top:30px;padding-top:14px;color:var(--muted);font-size:11px;text-align:center}
+a{color:var(--green)}
+.final{font-size:clamp(28px,7vw,48px);color:var(--green);text-align:center;letter-spacing:.08em;padding:28px 0}
+.hint{color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><h1>ARCHIVE // 3301</h1><span class="tag">ACCESS RESTRICTED</span></div>
+  <p class="small">FILE 7F-A91C-001 · TRANSMISSION RECEIVED</p>
+  <div class="progress"><span id="bar"></span></div>
+
+  <section id="stage1">
+    <p>Has encontrado un archivo que no debía existir. No busques una respuesta directa: cada capa contiene la llave de la siguiente.</p>
+    <h2>PUERTA 01 — HEXADECIMAL</h2>
+    <p class="small">Convierte los pares hexadecimales a texto ASCII.</p>
+    <pre>53 45 52 49 45 20 33</pre>
+    <label for="a1">INTRODUCE LA PALABRA DESCUBIERTA</label>
+    <input id="a1" autocomplete="off" placeholder="respuesta...">
+    <button onclick="check(1)">VERIFICAR</button>
+    <div class="feedback" id="f1"></div>
+    <p class="hint">Pista: cada par representa un carácter.</p>
+  </section>
+
+  <section id="stage2" class="hidden">
+    <h2>PUERTA 02 — DESPLAZAMIENTO</h2>
+    <p>La primera llave te ha dado un número. Úsalo para retroceder esa cantidad de posiciones en el alfabeto.</p>
+    <pre>WH JXVWR</pre>
+    <p class="small">Alfabeto A–Z. Conserva los espacios.</p>
+    <label for="a2">INTRODUCE EL TEXTO DESCIFRADO</label>
+    <input id="a2" autocomplete="off" placeholder="respuesta...">
+    <button onclick="check(2)">VERIFICAR</button>
+    <div class="feedback" id="f2"></div>
+    <p class="hint">Pista: la llave anterior es un número. El cifrado avanzó; tú debes retroceder.</p>
+  </section>
+
+  <section id="stage3" class="hidden">
+    <h2>PUERTA 03 — LECTURA INVERSA</h2>
+    <p>La última capa no necesita una clave nueva. A veces, el orden es el escondite.</p>
+    <pre>?OTSUG ET¿</pre>
+    <p class="small">Lee con atención. No todo está escrito en el sentido habitual.</p>
+    <label for="a3">INTRODUCE LA FRASE FINAL</label>
+    <input id="a3" autocomplete="off" placeholder="respuesta...">
+    <button onclick="check(3)">DESCIFRAR ARCHIVO</button>
+    <div class="feedback" id="f3"></div>
+  </section>
+
+  <section id="success" class="hidden">
+    <p class="small" style="text-align:center">IDENTIDAD VERIFICADA · ARCHIVO DESBLOQUEADO</p>
+    <div class="final">¿TE GUSTÓ?</div>
+    <p style="text-align:center">La transmisión ha terminado.<br>FIN DEL EXPEDIENTE 3301.</p>
+    <button onclick="location.reload()" style="display:block;margin:22px auto 0">REINICIAR ARCHIVO</button>
+  </section>
+  <footer>NO CONFÍES EN LA PRIMERA CAPA · ARCHIVE 3301</footer>
+</main>
+<script>
+const answers={1:["serie 1","serie1"],2:["te gusto","te gustó"],3:["te gusto","te gustó"]};
+function norm(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[¿?¡!]/g,"").trim().replace(/\s+/g," ")}
+function check(n){
+ const val=norm(document.getElementById("a"+n).value);
+ const ok=answers[n].includes(val);
+ const feedback=document.getElementById("f"+n);
+ if(!ok){feedback.textContent="ACCESO DENEGADO. Revisa la pista y vuelve a intentarlo.";return}
+ feedback.textContent="CLAVE ACEPTADA.";
+ document.getElementById("stage"+n).classList.add("hidden");
+ if(n<3)document.getElementById("stage"+(n+1)).classList.remove("hidden");
+ else document.getElementById("success").classList.remove("hidden");
+ document.getElementById("bar").style.width=(n*33.333)+"%";
+}
+document.querySelectorAll("input").forEach((el,i)=>el.addEventListener("keydown",e=>{if(e.key==="Enter")check(i+1)}));
+</script>
+</body>
+</html>
